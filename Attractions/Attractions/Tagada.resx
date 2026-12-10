@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="pictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="pictureBox1.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         /9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYG
         BwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoK
@@ -6148,7 +6148,7 @@
         YDjrTCgLH6UUV1o5JbigfOU7bqd5YYnkjHpRRTRK3P/Z
 </value>
   </data>
-  <data name="label3.Text" xml:space="preserve">
+  <data name="label1.Text" xml:space="preserve">
     <value>Готовы к самому безумному приключению в парке? «Тагада» — это аттракцион для смелых, дерзких и тех, кто не привык скучать! Стремительные вращения, неожиданные смены направления и полное ощущение невесомости — здесь каждый момент наполнен драйвом и восторгом.
 
 Рассчитанный на 30 человек одновременно, аттракцион превращает каждый заезд в настоящий фестиваль эмоций: крики, смех и море адреналина гарантированы. Идеальный выбор для компании друзей, которые хотят испытать яркие эмоции вместе и унести с собой воспоминания на всю жизнь.</value>

@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="pictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="pictureBox1.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         /9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYG
         BwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoK
@@ -3509,6 +3509,7 @@
   <data name="label1.Text" xml:space="preserve">
     <value>Почувствуйте себя в центре стихии! Наш «Большой маятник» — это аттракцион для тех, кто хочет испытать чувство свободного полёта и головокружительные перегрузки. Плавное начало движения сменяется всё более смелыми взмахами — и вот вы уже парите над землёй, раскачиваясь в ритме, от которого захватывает дух.
 
-Рассчитанный на 23 человека одновременно, аттракцион превращает каждый заезд в настоящее коллективное приключение: крики восторга, свист ветра и море адреналина гарантированы. Идеальный выбор для компании друзей и семей, которые хотят испытать яркие эмоции вместе.</value>
+Рассчитанный на 23 человека одновременно, аттракцион превращает каждый заезд в настоящее коллективное приключение: крики восторга, свист ветра и море адреналина гарантированы. Идеальный выбор для компании друзей и семей, которые хотят испытать яркие эмоции вместе.
+</value>
   </data>
 </root>

@@ -117,8 +117,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="lblDescription.Text" xml:space="preserve">
+    <value>Готовы бросить вызов высоте? Наша башня свободного падения — это аттракцион для тех, кто не боится смотреть страху в глаза. Медленный подъём на головокружительную высоту 65,5 метров дарит панорамный вид, от которого захватывает дух. А затем — мгновение тишины... и стремительное падение вниз, когда сердце уходит в пятки, а ветер свистит в ушах.
+
+Рассчитанная на 27 человек одновременно, башня позволяет разделить этот всплеск адреналина с друзьями и близкими. Каждый заезд — это настоящий спектакль эмоций, который запомнится надолго.</value>
+  </data>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="pictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="pictureBox1.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         /9j/4AAQSkZJRgABAQEASABIAAD/4QC+RXhpZgAATU0AKgAAAAgABgESAAMAAAABAAEAAAEaAAUAAAAB
         AAAAVgEbAAUAAAABAAAAXgEoAAMAAAABAAIAAAITAAMAAAABAAEAAIdpAAQAAAABAAAAZgAAAAAAAABI
@@ -11165,10 +11170,5 @@
         csY9Xno6jrrxHjq6Zx0dQ3GO5z8fM5+Lt8Hfrz8w+Ln+HIajOPknU1CcvXjoQ6Ed9SM5jCPar661uSHR
         T1QjhGXQGXSvLzG+1ErJrddOIam8Sueq9G5DcdsOh11SuVocHLLzDpz8HaP03aHzf//Z
 </value>
-  </data>
-  <data name="label1.Text" xml:space="preserve">
-    <value>Готовы бросить вызов высоте? Наша башня свободного падения — это аттракцион для тех, кто не боится смотреть страху в глаза. Медленный подъём на головокружительную высоту 65,5 метров дарит панорамный вид, от которого захватывает дух. А затем — мгновение тишины... и стремительное падение вниз, когда сердце уходит в пятки, а ветер свистит в ушах.
-
-Рассчитанная на 27 человек одновременно, башня позволяет разделить этот всплеск адреналина с друзьями и близкими. Каждый заезд — это настоящий спектакль эмоций, который запомнится надолго.</value>
   </data>
 </root>

@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Attractions
 {
     public partial class UserPanel : Form
     {
+        public int UserId { get; set; }
+
         public UserPanel()
         {
             InitializeComponent();
@@ -12,44 +15,51 @@ namespace Attractions
 
         private void button1_Click(object sender, EventArgs e)
         {
-            // Американские горки
-            AMerikanskieGorki form = new AMerikanskieGorki();
-            form.ShowDialog();
+            AMerikanskieGorki form = new AMerikanskieGorki(this.UserId);
+            form.Show();
+            this.Hide(); // Здесь можно скрывать, так как мы вернемся назад через кнопку "Назад" в аттракционе
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            // Башня свободного падения
-            BashnaSvobodnogoPadenia form = new BashnaSvobodnogoPadenia();
-            form.ShowDialog();
+            BashnaSvobodnogoPadenia form = new BashnaSvobodnogoPadenia(this.UserId);
+            form.Show();
+            this.Hide();
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-            // Маятник
-            Mayatnik form = new Mayatnik();
-            form.ShowDialog();
+            Mayatnik form = new Mayatnik(this.UserId);
+            form.Show();
+            this.Hide();
         }
 
         private void button4_Click(object sender, EventArgs e)
         {
-            // Колесо обозрения
-            KolesoObozrenia form = new KolesoObozrenia();
-            form.ShowDialog();
+            KolesoObozrenia form = new KolesoObozrenia(this.UserId);
+            form.Show();
+            this.Hide();
         }
 
         private void button5_Click(object sender, EventArgs e)
         {
-            // Тагада
-            Tagada form = new Tagada();
-            form.ShowDialog();
+            Tagada form = new Tagada(this.UserId);
+            form.Show();
+            this.Hide();
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+            ProfileForm profileForm = new ProfileForm(this.UserId);
+            profileForm.Show();
+            this.Hide();
         }
 
         private void btnExit_Click_1(object sender, EventArgs e)
         {
             Form1 loginForm = new Form1();
             loginForm.Show();
-            this.Close();
+            this.Close(); // ИСПРАВЛЕНО: Закрываем панель насовсем
         }
     }
 }

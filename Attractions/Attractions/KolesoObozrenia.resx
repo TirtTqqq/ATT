@@ -117,8 +117,13 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="lblDescription.Text" xml:space="preserve">
+    <value>Поднимитесь над городом и увидьте его таким, каким он бывает только с высоты 120 метров! Наше колесо обозрения — это не просто аттракцион, а настоящий символ парка и идеальное место для свиданий, семейных прогулок и незабываемых фотографий.
+
+68 уютных кабинок, каждая из которых рассчитана на 4 взрослых и 2 детей, делают поездку комфортной для всех: приходите большой компанией, с детьми или вдвоём. Медленный подъём, панорамные виды, меняющиеся с каждым метром, и тишина на высоте — здесь время замедляется, а эмоции остаются с вами надолго.</value>
+  </data>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="pictureBox1.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+  <data name="pictureBox1.BackgroundImage" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         /9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYG
         BwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoK
@@ -7668,10 +7673,5 @@
         dD8LY0k8L+MjIgbHhyTG4Z/jSvMdA4S7lH3lVtrdxhSR+Roor4bP/wCJS9H+Z9Jl3wVPVfkjY8P8WF3K
         PvCE4buPmqvb/KIZl4cxnLjr98d6KK+aqHfD42JY8X0ZHUyDPv8AvDRRRUw2NpdD/9k=
 </value>
-  </data>
-  <data name="label1.Text" xml:space="preserve">
-    <value>Поднимитесь над городом и увидьте его таким, каким он бывает только с высоты 120 метров! Наше колесо обозрения — это не просто аттракцион, а настоящий символ парка и идеальное место для свиданий, семейных прогулок и незабываемых фотографий.
-
-68 уютных кабинок, каждая из которых рассчитана на 4 взрослых и 2 детей, делают поездку комфортной для всех: приходите большой компанией, с детьми или вдвоём. Медленный подъём, панорамные виды, меняющиеся с каждым метром, и тишина на высоте — здесь время замедляется, а эмоции остаются с вами надолго.</value>
   </data>
 </root>
