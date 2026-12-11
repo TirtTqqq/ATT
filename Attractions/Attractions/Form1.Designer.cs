@@ -133,7 +133,7 @@
             this.llRegister.TabIndex = 9;
             this.llRegister.TabStop = true;
             this.llRegister.Text = "Еще не зарегистрирован?";
-            this.llRegister.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.llRegister_LinkClicked);
+            this.llRegister.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.llRegister_LinkClicked_1);
             // 
             // Form1
             // 

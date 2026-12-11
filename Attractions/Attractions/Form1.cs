@@ -6,15 +6,12 @@ namespace Attractions
 {
     public partial class Form1 : Form
     {
-        // Строка подключения к вашей базе данных
+        // Строка подключения к базе данных
         string connectionString = @"Data Source=localhost;Initial Catalog=Attraction;Integrated Security=True;TrustServerCertificate=True;";
 
         public Form1()
         {
             InitializeComponent();
-            // Фиксируем размер окна (по вашему прошлому запросу)
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -45,35 +42,28 @@ namespace Attractions
                 return;
             }
 
-            // 2. Определяем таблицу по роли
-            string tableName;
+            // 2. Определяем роль
             string role = cbRole.SelectedItem.ToString();
 
-            if (role == "Сотрудник")
-            {
-                tableName = "Users";
-            }
-            else // "Посетитель"
-            {
-                tableName = "customers";
-            }
-
-            // 3. Выполняем запрос к базе
+            // 3. Выполняем запрос к базе данных
             try
             {
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
 
-                    // Для сотрудников мы дополнительно запрашиваем AttractionId
                     string query;
-                    if (role == "Сотрудник")
+
+                    // Формируем запрос в зависимости от роли
+                    if (role == "Посетитель")
                     {
-                        query = "SELECT Id, Login, AttractionId FROM Users WHERE Login = @login AND Password = @password";
+                        // Для посетителей запрашиваем колонку is_banned
+                        query = "SELECT Id, Login, is_banned FROM customers WHERE Login = @login AND Password = @password";
                     }
                     else
                     {
-                        query = "SELECT Id, Login FROM customers WHERE Login = @login AND Password = @password";
+                        // Для сотрудников колонки is_banned нет, поэтому не запрашиваем её
+                        query = "SELECT Id, Login FROM Users WHERE Login = @login AND Password = @password";
                     }
 
                     using (SqlCommand cmd = new SqlCommand(query, con))
@@ -83,32 +73,37 @@ namespace Attractions
 
                         using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            if (reader.Read()) // Если пользователь найден
+                            if (reader.Read())
                             {
-                                int userId = Convert.ToInt32(reader["Id"]);
+                                // === ПРОВЕРКА НА БАН (только для посетителей) ===
+                                if (role == "Посетитель")
+                                {
+                                    bool isBanned = Convert.ToBoolean(reader["is_banned"]);
+                                    if (isBanned)
+                                    {
+                                        MessageBox.Show("Ваш аккаунт заблокирован администратором!", "Доступ запрещен",
+                                            MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                                        return; // Прерываем вход
+                                    }
+                                }
 
-                                // === ПЕРЕХОД ПО РОЛИ ===
+                                int userId = Convert.ToInt32(reader["Id"]);
+                                string userLogin = reader["Login"].ToString();
+
+                                // Переход по ролям
                                 if (role == "Сотрудник")
                                 {
-                                    // Получаем AttractionId (если там NULL, значит это админ)
-                                    int? attractionId = null;
-                                    if (reader["AttractionId"] != DBNull.Value)
-                                    {
-                                        attractionId = Convert.ToInt32(reader["AttractionId"]);
-                                    }
-
-                                    // Передаем ID в панель (или null, если это админ)
-                                    AdminPanel adminForm = new AdminPanel(attractionId);
+                                    AdminPanel adminForm = new AdminPanel();
                                     adminForm.Show();
                                 }
-                                else // "Посетитель"
+                                else
                                 {
                                     UserPanel userForm = new UserPanel();
-                                    userForm.UserId = userId;
+                                    userForm.UserId = userId; // Передаем ID в панель пользователя
                                     userForm.Show();
                                 }
 
-                                this.Close(); // Закрываем форму входа
+                                this.Hide();
                             }
                             else
                             {
@@ -131,7 +126,8 @@ namespace Attractions
             Application.Exit();
         }
 
-        private void llRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        // Метод для ссылки регистрации (добавлен _1, чтобы совпадало с дизайнером)
+        private void llRegister_LinkClicked_1(object sender, LinkLabelLinkClickedEventArgs e)
         {
             Register regForm = new Register();
             regForm.ShowDialog();

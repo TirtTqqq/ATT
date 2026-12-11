@@ -1,25 +1,20 @@
 ﻿using System;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Text.RegularExpressions; // Нужно для проверки Email
 using System.Windows.Forms;
-using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Attractions
 {
-    public partial class Register : Form // Имя класса изменено на Register
+    public partial class Register : Form
     {
         string connectionString = @"Data Source=localhost;Initial Catalog=Attraction;Integrated Security=True;TrustServerCertificate=True;";
 
-        public Register() // Имя конструктора тоже изменено на Register
+        public Register()
         {
             InitializeComponent();
-
-            // Запрещаем вводить в телефон всё, кроме цифр и плюса
             txtPhone.KeyPress += txtPhone_KeyPress;
         }
 
-        // Ограничение ввода для телефона (только цифры и +)
         private void txtPhone_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (!char.IsDigit(e.KeyChar) && e.KeyChar != '+' && e.KeyChar != (char)Keys.Back)
@@ -28,101 +23,105 @@ namespace Attractions
             }
         }
 
-        // Главный метод проверки всех полей
         private bool ValidateForm()
         {
-            // 1. Проверка логина
             if (string.IsNullOrWhiteSpace(txtLogin.Text))
             {
                 lblError.Text = "Введите логин.";
                 return false;
             }
 
-            // 2. Проверка телефона (начинается с + и содержит от 10 символов)
             if (string.IsNullOrWhiteSpace(txtPhone.Text) || !txtPhone.Text.StartsWith("+") || txtPhone.Text.Length < 10)
             {
                 lblError.Text = "Телефон должен начинаться с '+' и содержать не менее 10 символов.";
                 return false;
             }
 
-            // 3. Проверка Email (заканчивается на @gmail.com или @mail.com)
             string email = txtEmail.Text.Trim();
-            string emailPattern = @"^[^@\s]+@(gmail\.com|mail\.com)$"; // Регулярное выражение
+            string emailPattern = @"^[^@\s]+@(gmail\.com|mail\.com)$";
             if (!Regex.IsMatch(email, emailPattern))
             {
                 lblError.Text = "Email должен заканчиваться на @gmail.com или @mail.com";
                 return false;
             }
 
-            // 4. Проверка пароля
             if (txtPassword.Text.Length < 8)
             {
                 lblError.Text = "Пароль должен состоять минимум из 8 символов.";
                 return false;
             }
 
-            // 5. Проверка подтверждения пароля
             if (txtPassword.Text != txtConfirmPassword.Text)
             {
                 lblError.Text = "Пароли не совпадают.";
                 return false;
             }
 
-            // Если все проверки пройдены
-            lblError.Text = ""; // Очищаем ошибки
+            lblError.Text = "";
             return true;
         }
 
-        // Кнопка "Зарегистрироваться"
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            // Сначала проверяем все данные
             if (!ValidateForm())
             {
-                return; // Если есть ошибки, дальше не идем
+                return;
             }
 
-            // Если всё верно — сохраняем в БД
             try
             {
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
 
-                    // Проверяем, нет ли уже такого логина
-                    string checkQuery = "SELECT COUNT(1) FROM customers WHERE Login = @login";
+                    // === НОВАЯ ПРОВЕРКА: ЛОГИН, ПОЧТА ИЛИ ТЕЛЕФОН УЖЕ ЗАНЯТЫ ===
+                    string checkQuery = "SELECT Login, Email, Phone FROM customers WHERE Login = @login OR Email = @email OR Phone = @phone";
                     using (SqlCommand checkCmd = new SqlCommand(checkQuery, con))
                     {
                         checkCmd.Parameters.AddWithValue("@login", txtLogin.Text);
-                        if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                        checkCmd.Parameters.AddWithValue("@email", txtEmail.Text.Trim());
+                        checkCmd.Parameters.AddWithValue("@phone", txtPhone.Text.Trim());
+
+                        using (SqlDataReader reader = checkCmd.ExecuteReader())
                         {
-                            lblError.Text = "Пользователь с таким логином уже существует.";
-                            return;
+                            if (reader.Read())
+                            {
+                                string existingLogin = reader["Login"].ToString();
+                                string existingEmail = reader["Email"].ToString();
+                                string existingPhone = reader["Phone"].ToString();
+
+                                // Проверяем, что именно совпало, и выдаем конкретную ошибку
+                                if (existingLogin.Equals(txtLogin.Text, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    lblError.Text = "Пользователь с таким логином уже существует.";
+                                }
+                                else if (existingEmail.Equals(txtEmail.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+                                {
+                                    lblError.Text = "Эта почта уже зарегистрирована на другого пользователя.";
+                                }
+                                else if (existingPhone.Equals(txtPhone.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+                                {
+                                    lblError.Text = "Этот номер телефона уже зарегистрирован.";
+                                }
+                                return; // Прерываем регистрацию
+                            }
                         }
                     }
 
-                    // Добавляем нового пользователя
+                    // Если проверки пройдены — добавляем пользователя
                     string query = "INSERT INTO customers (Login, Password, Email, Phone) VALUES (@login, @pass, @email, @phone)";
                     using (SqlCommand cmd = new SqlCommand(query, con))
                     {
                         cmd.Parameters.AddWithValue("@login", txtLogin.Text);
                         cmd.Parameters.AddWithValue("@pass", txtPassword.Text);
-                        cmd.Parameters.AddWithValue("@email", txtEmail.Text);
-                        cmd.Parameters.AddWithValue("@phone", txtPhone.Text);
+                        cmd.Parameters.AddWithValue("@email", txtEmail.Text.Trim());
+                        cmd.Parameters.AddWithValue("@phone", txtPhone.Text.Trim());
 
                         cmd.ExecuteNonQuery();
                     }
 
                     MessageBox.Show("Регистрация успешна! Теперь вы можете войти.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // === ИСПРАВЛЕНИЕ: Явно показываем Form1 перед закрытием ===
-                    Form1 loginForm = Application.OpenForms.OfType<Form1>().FirstOrDefault();
-                    if (loginForm != null)
-                    {
-                        loginForm.Show(); // Выводим окно входа на передний план
-                    }
-
-                    this.Close(); // Закрываем форму регистрации
+                    this.Close();
                 }
             }
             catch (Exception ex)
@@ -131,22 +130,8 @@ namespace Attractions
             }
         }
 
-        // Кнопка "Назад"
         private void btnBack_Click(object sender, EventArgs e)
         {
-            // Проходим по всем открытым формам в программе
-            foreach (Form openForm in Application.OpenForms)
-            {
-                // Если среди них есть Form1 (окно входа)
-                if (openForm is Form1)
-                {
-                    openForm.Show(); // Показываем её
-                    break;           // Останавливаем поиск, так как нашли
-                }
-            }
-
-            // Закрываем текущее окно регистрации. 
-            // Программа НЕ завершится, так как Form1 осталась открытой.
             this.Close();
         }
     }

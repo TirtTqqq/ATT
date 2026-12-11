@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace Attractions
@@ -9,202 +10,190 @@ namespace Attractions
     {
         string connectionString = @"Data Source=localhost;Initial Catalog=Attraction;Integrated Security=True;TrustServerCertificate=True;";
 
-        private int? _attractionId;
-
-        public AdminPanel(int? attractionId = null)
+        public AdminPanel()
         {
             InitializeComponent();
-            _attractionId = attractionId;
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
         }
 
         private void AdminPanel_Load(object sender, EventArgs e)
         {
-            if (_attractionId.HasValue)
-            {
-                if (Controls.Find("btnRab", true).Length > 0) btnRab.Visible = false;
-                if (Controls.Find("btnShowUsers", true).Length > 0) btnShowUsers.Visible = false;
-                this.Text = "Панель сотрудника аттракциона";
-            }
-
-            // При загрузке сразу показываем билеты (и кнопку погашения)
             LoadTickets();
         }
 
-        // 1. ЗАГРУЗКА БИЛЕТОВ
+        // Вспомогательный метод для скрытия/показа кнопок
+        private void UpdateButtonsVisibility(bool showBanButton, bool showCancelButton)
+        {
+            foreach (Control control in this.Controls)
+            {
+                if (control is Button btn)
+                {
+                    if (btn.Text.ToLower().Contains("заблокировать")) btn.Visible = showBanButton;
+                    if (btn.Text.ToLower().Contains("погасить")) btn.Visible = showCancelButton;
+                }
+            }
+        }
+
+        // ================== ЗАГРУЗКА БИЛЕТОВ ==================
         private void LoadTickets()
         {
-            // Показываем кнопку "Погасить билет", так как мы в разделе билетов
-            btnUseTicket.Visible = true;
-
             try
             {
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-
                     string query = @"
                         SELECT 
                             t.Id AS [Код билета],
                             a.name AS [Аттракцион],
                             c.Login AS [Пользователь],
-                            c.Phone AS [Телефон],
                             t.mesto AS [Место],
-                            t.price AS [Цена]
+                            t.price AS [Цена],
+                            t.visitdata AS [Дата]
                         FROM tickets t
                         JOIN attractions a ON t.attractionsid = a.Id
                         JOIN customers c ON t.customerid = c.Id
-                        WHERE 1=1";
+                        ORDER BY t.Id DESC";
 
-                    if (_attractionId.HasValue)
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
                     {
-                        query += " AND t.attractionsid = @attrId";
-                    }
-
-                    query += " ORDER BY t.Id DESC";
-
-                    using (SqlCommand cmd = new SqlCommand(query, con))
-                    {
-                        if (_attractionId.HasValue)
-                        {
-                            cmd.Parameters.AddWithValue("@attrId", _attractionId.Value);
-                        }
-
-                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
-                        {
-                            DataTable dt = new DataTable();
-                            adapter.Fill(dt);
-                            dataGridView1.DataSource = dt;
-                        }
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        dataGridView1.DataSource = dt;
                     }
                 }
+                UpdateButtonsVisibility(showBanButton: false, showCancelButton: true);
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка загрузки билетов: " + ex.Message);
-            }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки билетов: " + ex.Message); }
         }
 
-        // 2. ПОГАШЕНИЕ (УДАЛЕНИЕ) БИЛЕТА
-        private void btnUseTicket_Click(object sender, EventArgs e)
+        // ================== ЗАГРУЗКА ПОСЕТИТЕЛЕЙ ==================
+        private void LoadUsers()
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    string query = "SELECT Id AS [Код], Login AS [Логин], Email AS [Почта], Phone AS [Телефон], is_banned AS [Забанен] FROM customers ORDER BY Id DESC";
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        dataGridView1.DataSource = dt;
+                    }
+                }
+                UpdateButtonsVisibility(showBanButton: true, showCancelButton: false);
+            }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message); }
+        }
+
+        // ================== ЗАГРУЗКА СОТРУДНИКОВ (btnRab) ==================
+        private void btnRab_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (SqlConnection con = new SqlConnection(connectionString))
+                {
+                    con.Open();
+                    // Загружаем список сотрудников
+                    string query = "SELECT Id AS [Код], Login AS [Логин], role AS [Роль] FROM Users ORDER BY Id DESC";
+
+                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
+                    {
+                        DataTable dt = new DataTable();
+                        adapter.Fill(dt);
+                        dataGridView1.DataSource = dt;
+                    }
+                }
+                // На вкладке сотрудников кнопки бана и погашения не нужны
+                UpdateButtonsVisibility(showBanButton: false, showCancelButton: false);
+            }
+            catch (Exception ex) { MessageBox.Show("Ошибка загрузки сотрудников: " + ex.Message); }
+        }
+
+        // ================== КНОПКИ ВКЛАДОК ==================
+        private void btnShowTickets_Click(object sender, EventArgs e) { LoadTickets(); }
+        private void btnShowUsers_Click(object sender, EventArgs e) { LoadUsers(); }
+
+        // ================== БЛОКИРОВКА ==================
+        private void btnBanUser_Click(object sender, EventArgs e)
         {
             if (dataGridView1.SelectedRows.Count == 0)
             {
-                MessageBox.Show("Пожалуйста, выберите билет в таблице.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Выделите пользователя в таблице.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int ticketId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["Код билета"].Value);
+            int userId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["Код"].Value);
+            string userLogin = dataGridView1.SelectedRows[0].Cells["Логин"].Value.ToString();
 
-            DialogResult result = MessageBox.Show(
-                $"Вы уверены, что хотите погасить (удалить) билет №{ticketId}?",
-                "Подтверждение",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (result == DialogResult.Yes)
+            if (MessageBox.Show($"Заблокировать/разблокировать «{userLogin}»?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
                     {
                         con.Open();
-                        string query = "DELETE FROM tickets WHERE Id = @id";
+                        string query = "UPDATE customers SET is_banned = ~is_banned WHERE Id = @id";
                         using (SqlCommand cmd = new SqlCommand(query, con))
                         {
-                            cmd.Parameters.AddWithValue("@id", ticketId);
+                            cmd.Parameters.AddWithValue("@id", userId);
                             cmd.ExecuteNonQuery();
                         }
                     }
-                    MessageBox.Show("Билет успешно погашен!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadTickets(); // Обновляем таблицу
+                    LoadUsers();
                 }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка при удалении билета: " + ex.Message);
-                }
+                catch (Exception ex) { MessageBox.Show("Ошибка: " + ex.Message); }
             }
         }
 
-        // 3. ЗАГРУЗКА КЛИЕНТОВ
-        private void LoadUsers()
+        // ================== ПОГАСИТЬ БИЛЕТ ==================
+        private void btnCancelTicket_Click(object sender, EventArgs e)
         {
-            // Скрываем кнопку "Погасить билет", так как мы не в разделе билетов
-            btnUseTicket.Visible = false;
-
-            try
+            if (dataGridView1.SelectedRows.Count == 0)
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    con.Open();
-                    string query = "SELECT Id AS [Код], Login AS [Логин], Email AS [Почта], Phone AS [Телефон] FROM customers ORDER BY Id DESC";
+                MessageBox.Show("Выделите билет в таблице, который хотите погасить.", "Внимание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
+            int ticketId = Convert.ToInt32(dataGridView1.SelectedRows[0].Cells["Код билета"].Value);
+
+            if (MessageBox.Show("Вы уверены, что хотите погасить этот билет?", "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                try
+                {
+                    using (SqlConnection con = new SqlConnection(connectionString))
                     {
-                        DataTable dt = new DataTable();
-                        adapter.Fill(dt);
-                        dataGridView1.DataSource = dt;
+                        con.Open();
+                        string query = "DELETE FROM tickets WHERE Id = @ticketId";
+                        using (SqlCommand cmd = new SqlCommand(query, con))
+                        {
+                            cmd.Parameters.AddWithValue("@ticketId", ticketId);
+                            cmd.ExecuteNonQuery();
+                        }
                     }
+                    MessageBox.Show("Билет успешно погашен.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    LoadTickets();
                 }
+                catch (Exception ex) { MessageBox.Show("Ошибка при погашении билета: " + ex.Message); }
             }
-            catch (Exception ex)
+        }
+
+        // ================== КНОПКА НАЗАД (btnBack) ==================
+        private void btnBack_Click(object sender, EventArgs e)
+        {
+            // Находим скрытую форму авторизации и показываем её
+            var loginForm = Application.OpenForms.OfType<Form1>().FirstOrDefault();
+            if (loginForm != null)
             {
-                MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message);
+                loginForm.Show();
             }
-        }
-
-        // 4. ЗАГРУЗКА РАБОТНИКОВ
-        private void btnRab_Click(object sender, EventArgs e)
-        {
-            // Скрываем кнопку "Погасить билет", так как мы не в разделе билетов
-            btnUseTicket.Visible = false;
-
-            try
+            else
             {
-                using (SqlConnection con = new SqlConnection(connectionString))
-                {
-                    con.Open();
-                    string query = @"
-                        SELECT 
-                            u.Id AS [Код],
-                            u.Login AS [Логин],
-                            ISNULL(a.name, 'Не назначен') AS [Аттракцион]
-                        FROM Users u
-                        LEFT JOIN attractions a ON u.AttractionId = a.Id
-                        ORDER BY u.Id DESC";
-
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
-                    {
-                        DataTable dt = new DataTable();
-                        adapter.Fill(dt);
-                        dataGridView1.DataSource = dt;
-                    }
-                }
+                Form1 newLogin = new Form1();
+                newLogin.Show();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ошибка загрузки сотрудников: " + ex.Message);
-            }
-        }
-
-        // Кнопка "Билеты"
-        private void btnShowTickets_Click(object sender, EventArgs e)
-        {
-            LoadTickets();
-        }
-
-        // Кнопка "Пользователи"
-        private void btnShowUsers_Click(object sender, EventArgs e)
-        {
-            LoadUsers();
-        }
-
-        // Кнопка "Назад"
-        private void btnBack_Click_1(object sender, EventArgs e)
-        {
-            Form1 loginForm = new Form1();
-            loginForm.Show();
             this.Close();
         }
     }
