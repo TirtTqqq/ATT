@@ -17,24 +17,25 @@ namespace Attractions
 
         private void AdminPanel_Load(object sender, EventArgs e)
         {
-            LoadTickets();
+            // При запуске скрываем обе кнопки действий
+            btnBanUser.Visible = false;
+            btnCancelTicket.Visible = false;
+
+            // Загружаем билеты (но кнопку "Погасить" пока не показываем, пока не нажмут "Билеты")
+            LoadTickets(false);
         }
 
-        // Вспомогательный метод для скрытия/показа кнопок
+        // Вспомогательный метод для управления видимостью кнопок
         private void UpdateButtonsVisibility(bool showBanButton, bool showCancelButton)
         {
-            foreach (Control control in this.Controls)
-            {
-                if (control is Button btn)
-                {
-                    if (btn.Text.ToLower().Contains("заблокировать")) btn.Visible = showBanButton;
-                    if (btn.Text.ToLower().Contains("погасить")) btn.Visible = showCancelButton;
-                }
-            }
+            // Обращаемся напрямую к кнопкам по имени, это надежнее, чем перебор по тексту
+            if (btnBanUser != null) btnBanUser.Visible = showBanButton;
+            if (btnCancelTicket != null) btnCancelTicket.Visible = showCancelButton;
         }
 
         // ================== ЗАГРУЗКА БИЛЕТОВ ==================
-        private void LoadTickets()
+        // Параметр showActionButton определяет, показывать ли кнопку "Погасить"
+        private void LoadTickets(bool showActionButton = true)
         {
             try
             {
@@ -61,7 +62,9 @@ namespace Attractions
                         dataGridView1.DataSource = dt;
                     }
                 }
-                UpdateButtonsVisibility(showBanButton: false, showCancelButton: true);
+
+                // Показываем кнопку "Погасить", только если передан true
+                UpdateButtonsVisibility(showBanButton: false, showCancelButton: showActionButton);
             }
             catch (Exception ex) { MessageBox.Show("Ошибка загрузки билетов: " + ex.Message); }
         }
@@ -83,6 +86,7 @@ namespace Attractions
                         dataGridView1.DataSource = dt;
                     }
                 }
+                // Показываем кнопку "Заблокировать", скрываем "Погасить"
                 UpdateButtonsVisibility(showBanButton: true, showCancelButton: false);
             }
             catch (Exception ex) { MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message); }
@@ -96,7 +100,6 @@ namespace Attractions
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
-                    // Загружаем список сотрудников
                     string query = "SELECT Id AS [Код], Login AS [Логин], role AS [Роль] FROM Users ORDER BY Id DESC";
 
                     using (SqlDataAdapter adapter = new SqlDataAdapter(query, con))
@@ -106,15 +109,22 @@ namespace Attractions
                         dataGridView1.DataSource = dt;
                     }
                 }
-                // На вкладке сотрудников кнопки бана и погашения не нужны
+                // На вкладке сотрудников кнопки скрыты
                 UpdateButtonsVisibility(showBanButton: false, showCancelButton: false);
             }
             catch (Exception ex) { MessageBox.Show("Ошибка загрузки сотрудников: " + ex.Message); }
         }
 
         // ================== КНОПКИ ВКЛАДОК ==================
-        private void btnShowTickets_Click(object sender, EventArgs e) { LoadTickets(); }
-        private void btnShowUsers_Click(object sender, EventArgs e) { LoadUsers(); }
+        private void btnShowTickets_Click(object sender, EventArgs e)
+        {
+            LoadTickets(true); // При нажатии на "Билеты" показываем кнопку погашения
+        }
+
+        private void btnShowUsers_Click(object sender, EventArgs e)
+        {
+            LoadUsers();
+        }
 
         // ================== БЛОКИРОВКА ==================
         private void btnBanUser_Click(object sender, EventArgs e)
@@ -174,7 +184,7 @@ namespace Attractions
                         }
                     }
                     MessageBox.Show("Билет успешно погашен.", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadTickets();
+                    LoadTickets(true); // После погашения обновляем таблицу и оставляем кнопку видимой
                 }
                 catch (Exception ex) { MessageBox.Show("Ошибка при погашении билета: " + ex.Message); }
             }
@@ -183,7 +193,6 @@ namespace Attractions
         // ================== КНОПКА НАЗАД (btnBack) ==================
         private void btnBack_Click(object sender, EventArgs e)
         {
-            // Находим скрытую форму авторизации и показываем её
             var loginForm = Application.OpenForms.OfType<Form1>().FirstOrDefault();
             if (loginForm != null)
             {
